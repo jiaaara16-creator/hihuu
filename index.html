@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MochiChat 🍓 Kawaii Pastel Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --pink-milk: #fff0f5;
+      --pink-soft: #ffd6e7;
+      --pink-main: #ff7aa8;
+      --pink-dark: #e65286;
+      --cream: #fffdf7;
+      --matcha: #d8f3dc;
+      --lavender: #e5d9f2;
+      --choco: #5e3a47;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--pink-milk);
+      background-image:
+        radial-gradient(#ffc2d8 1.5px, transparent 1.5px),
+        radial-gradient(#e5d9f2 1.5px, #fff0f5 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--choco);
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    h1, h2, .font-kawaii {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    /* Kawaii Cat Ears */
+    .cat-ears {
+      position: relative;
+    }
+    .cat-ears::before,
+    .cat-ears::after {
+      content: '';
+      position: absolute;
+      top: -18px;
+      width: 34px;
+      height: 34px;
+      background: #ffb3cf;
+      border: 4px solid #ffffff;
+      border-radius: 10px 24px 6px 24px;
+      z-index: 0;
+      box-shadow: 0 4px 10px rgba(255, 122, 168, 0.25);
+    }
+    .cat-ears::before {
+      left: 26px;
+      transform: rotate(-18deg);
+    }
+    .cat-ears::after {
+      right: 26px;
+      transform: rotate(108deg);
+    }
+
+    /* Custom Scrollbar */
+    .kawaii-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .kawaii-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .kawaii-scroll::-webkit-scrollbar-thumb {
+      background: #ffc2d8;
+      border-radius: 999px;
+    }
+
+    /* Bubble Animations */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .bubble-enter {
+      animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes vanishOut {
+      0% { opacity: 1; transform: scale(1); max-height: 400px; margin-bottom: 12px; }
+      100% { opacity: 0; transform: scale(0.65); max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+    }
+    .bubble-vanish {
+      animation: vanishOut 0.26s ease-in forwards !important;
+      pointer-events: none;
+    }
+
+    @keyframes toastSlide {
+      0% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastSlide 0.25s ease-out forwards;
+    }
+
+    /* Soundwave Animation */
+    @keyframes wave {
+      0%, 100% { height: 6px; }
+      50% { height: 18px; }
+    }
+    .wave-bar {
+      animation: wave 0.8s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+  </style>
+</head>
+<body class="flex items-center justify-center p-2 sm:p-4">
+
+  <!-- ================= LOGIN / JOIN SCREEN ================= -->
+  <div id="login-screen" class="w-full max-w-md relative z-10 mt-4">
+    <div class="cat-ears">
+      <div class="relative z-10 bg-[#fffdf7] border-4 border-white rounded-[32px] p-6 sm:p-8 shadow-[0_14px_35px_rgba(255,122,168,0.22)]">
+        <div class="text-center mb-5">
+          <div class="inline-flex items-center gap-1.5 bg-[#ffe3ee] text-[#e65286] text-xs font-extrabold px-3.5 py-1 rounded-full mb-2">
+            <span>🍓</span> KAWAII PASTEL ROOM
+          </div>
+          <h1 class="text-3xl font-bold text-[#ff6699] tracking-wide">MochiChat</h1>
+        </div>
+
+        <!-- Avatar Selector -->
+        <div class="mb-4">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-[#9e7383] mb-2 text-center">Pilih Karakter Lucumu</label>
+          <div id="avatar-grid" class="grid grid-cols-6 gap-2 bg-[#fff2f7] p-2.5 rounded-2xl border-2 border-[#ffd6e7]">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Nickname Input -->
+        <div class="mb-3.5">
+          <label class="block text-xs font-extrabold text-[#7d5262] mb-1.5 ml-1">Nama Panggilan</label>
+          <input id="username-input" type="text" maxlength="20" placeholder="Contoh: Mochi, Boba, Luna..."
+            class="w-full px-4 py-3 rounded-2xl bg-[#fff5f9] border-2 border-[#ffc7dd] focus:border-[#ff7aa8] focus:outline-none text-sm font-bold text-[#5e3a47] placeholder-[#c49aa9] transition" />
+        </div>
+
+        <!-- Room Code Input -->
+        <div class="mb-5">
+          <label class="block text-xs font-extrabold text-[#7d5262] mb-1.5 ml-1">Kode Room Chat (Bagikan ke Teman)</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm">🔑</span>
+            <input id="room-input" type="text" maxlength="16" value="MOCHI-01" placeholder="MOCHI-01"
+              class="w-full pl-9 pr-3.5 py-3 rounded-2xl bg-[#f5f0ff] border-2 border-[#dcd0ff] focus:border-[#a78bfa] focus:outline-none text-sm font-extrabold uppercase tracking-wider text-[#5b468a]" />
+          </div>
+        </div>
+
+        <!-- Enter Button -->
+        <button id="join-btn" type="button"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#ff7aa8] to-[#ff94b8] hover:from-[#ff6699] hover:to-[#ff82ad] text-white font-kawaii text-lg font-bold shadow-[0_6px_0_#d94c7e] active:translate-y-1 active:shadow-[0_2px_0_#d94c7e] transition cursor-pointer flex items-center justify-center gap-2">
+          <span>Masuk Room Chat</span>
+          <span>🎀</span>
+        </button>
+
+        <!-- Firebase Quick Setup Link -->
+        <div class="mt-4 text-center">
+          <button type="button" id="open-setup-login"
+            class="text-xs font-bold text-[#9e7383] hover:text-[#ff6699] underline decoration-dotted cursor-pointer">
+            ⚙️ Hubungkan Firebase & Panduan GitHub
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN CHAT APP ================= -->
+  <div id="chat-screen" class="hidden w-full max-w-2xl h-full max-h-[92dvh] bg-[#fffdf7] border-4 border-white rounded-[30px] shadow-[0_14px_40px_rgba(255,122,168,0.22)] flex flex-col overflow-hidden relative">
+
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-[#ffe0ec] via-[#ffebf2] to-[#efe7ff] px-3.5 py-2.5 border-b-2 border-[#ffd1e3] flex items-center justify-between gap-2 shrink-0 z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="leave-btn" title="Ganti Nama / Room"
+          class="w-9 h-9 rounded-2xl bg-white/90 hover:bg-white text-[#e65286] flex items-center justify-center shadow-sm active:scale-95 transition shrink-0 cursor-pointer font-bold">
+          ←
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h2 class="font-bold text-base sm:text-lg text-[#e65286] truncate">MochiChat 🍓</h2>
+            <span id="connection-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#d8f3dc] text-[#2d6a4f] shrink-0">
+              ● Lokal
+            </span>
+          </div>
+          <!-- Copyable Room Code Pill -->
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <button id="copy-room-btn" title="Klik untuk salin kode room"
+              class="inline-flex items-center gap-1 bg-white/90 hover:bg-white border border-[#ffc2d8] px-2 py-0.5 rounded-lg text-[11px] font-extrabold text-[#6b4fbb] transition cursor-pointer">
+              <span>🔑</span>
+              <span id="header-room-code">MOCHI-01</span>
+              <span id="copy-status" class="text-[10px] text-[#ff6699] ml-0.5">Salin</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Action Button -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="open-setup-chat" title="Pengaturan Firebase & GitHub"
+          class="w-9 h-9 rounded-xl bg-white/90 hover:bg-white border border-[#e5d9f2] text-[#6b4fbb] flex items-center justify-center shadow-sm active:scale-95 transition cursor-pointer text-sm">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- In-App Chat Notification Toast ("hehee") -->
+    <div id="chat-notif-toast"
+      class="hidden toast-enter fixed top-16 left-1/2 -translate-x-1/2 z-40 max-w-[90vw] bg-[#fff0f6] border-2 border-[#ff7aa8] text-[#c92a65] px-4 py-2 rounded-full shadow-lg flex items-center gap-2 text-xs font-extrabold pointer-events-none">
+      <span>🔔</span>
+      <span id="chat-notif-text">hehee! Ada pesan baru</span>
+    </div>
+
+    <!-- Chat Messages Container -->
+    <main id="messages-container" class="flex-1 overflow-y-auto kawaii-scroll p-3.5 sm:p-4 space-y-3 bg-[#fff9fb]">
+      <!-- Messages rendered here -->
+    </main>
+
+    <!-- Reply Preview Bar (Hidden by default) -->
+    <div id="reply-bar" class="hidden bg-[#f4eeff] border-t-2 border-[#dfd3ff] px-3.5 py-2 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0 border-l-4 border-[#9b7ede] pl-2.5">
+        <div class="min-w-0">
+          <div class="text-[11px] font-extrabold text-[#6b4fbb]">
+            Membalas <span id="reply-to-name">Teman</span>
+          </div>
+          <div id="reply-to-text" class="text-xs text-[#6e5c8a] truncate font-semibold">...</div>
+        </div>
+      </div>
+      <button id="cancel-reply-btn" type="button"
+        class="w-6 h-6 rounded-full bg-white text-[#6b4fbb] hover:bg-[#e5d9f2] flex items-center justify-center text-xs font-bold cursor-pointer shrink-0">
+        ✕
+      </button>
+    </div>
+
+    <!-- Emoji Picker Drawer -->
+    <div id="emoji-drawer" class="hidden bg-[#fff3f8] border-t-2 border-[#ffd6e7] p-2.5 shrink-0">
+      <div id="emoji-grid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5 max-h-36 overflow-y-auto kawaii-scroll">
+        <!-- Emojis populated by JS -->
+      </div>
+    </div>
+
+    <!-- Voice Recording Bar (Hidden by default) -->
+    <div id="recording-bar" class="hidden bg-[#ffe3ee] border-t-2 border-[#ffb8d2] px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-full bg-[#ff477e] animate-ping"></span>
+        <span class="text-xs sm:text-sm font-extrabold text-[#d6336c]">Merekam VN...</span>
+        <span id="record-timer" class="text-xs font-mono font-bold bg-white px-2 py-0.5 rounded-lg text-[#d6336c]">00:00</span>
+        <div class="flex items-end gap-0.5 h-4 ml-1">
+          <span class="w-1 bg-[#ff6699] rounded-full wave-bar"></span>
+          <span class="w-1 bg-[#ff6699] rounded-full wave-bar"></span>
+          <span class="w-1 bg-[#ff6699] rounded-full wave-bar"></span>
+          <span class="w-1 bg-[#ff6699] rounded-full wave-bar"></span>
+          <span class="w-1 bg-[#ff6699] rounded-full wave-bar"></span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="cancel-vn-btn" type="button"
+          class="px-3 py-1.5 rounded-xl bg-white text-[#8c6473] text-xs font-extrabold hover:bg-[#fff0f5] cursor-pointer">
+          Batal
+        </button>
+        <button id="send-vn-btn" type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-[#ff6699] text-white text-xs font-extrabold shadow-sm hover:bg-[#e65286] cursor-pointer flex items-center gap-1">
+          <span>Kirim VN</span> <span>✓</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Input Bar -->
+    <footer id="input-bar" class="bg-white border-t-2 border-[#ffd6e7] p-2.5 sm:p-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Emoji Button -->
+      <button id="emoji-toggle-btn" type="button" title="Emoji Lucu"
+        class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#fff0f6] hover:bg-[#ffe0ec] text-lg flex items-center justify-center transition active:scale-90 shrink-0 cursor-pointer">
+        😊
+      </button>
+
+      <!-- Camera / Photo Button -->
+      <button id="camera-btn" type="button" title="Kamera / Kirim Foto"
+        class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#eef8ff] hover:bg-[#d9efff] text-lg flex items-center justify-center transition active:scale-90 shrink-0 cursor-pointer">
+        📷
+      </button>
+      <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
+
+      <!-- Text Input -->
+      <input id="message-input" type="text" placeholder="Ketik pesan lucu..."
+        class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-[#fff5f9] border-2 border-[#ffd6e7] focus:border-[#ff7aa8] focus:outline-none text-sm font-semibold text-[#5e3a47] placeholder-[#c49aa9]" />
+
+      <!-- Voice Note Button -->
+      <button id="vn-btn" type="button" title="Rekam Voice Note"
+        class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#f3edff] hover:bg-[#e5d9ff] text-lg flex items-center justify-center transition active:scale-90 shrink-0 cursor-pointer">
+        🎤
+      </button>
+
+      <!-- Send Button -->
+      <button id="send-btn" type="button" title="Kirim Pesan"
+        class="h-9 sm:h-10 px-3.5 sm:px-4 rounded-2xl bg-gradient-to-r from-[#ff7aa8] to-[#ff94b8] hover:from-[#ff6699] hover:to-[#ff82ad] text-white font-extrabold text-sm shadow-[0_3px_0_#d94c7e] active:translate-y-0.5 transition shrink-0 cursor-pointer flex items-center gap-1">
+        <span>Kirim</span>
+        <span>💌</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ================= CAMERA MODAL ================= -->
+  <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#fffdf7] border-4 border-white rounded-[28px] w-full max-w-sm p-5 shadow-2xl text-center">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-kawaii text-lg font-bold text-[#e65286]">📸 Kamera Pastel</h3>
+        <button id="close-camera-btn" class="w-8 h-8 rounded-full bg-[#ffe3ee] text-[#e65286] font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="camera-preview-wrap" class="relative rounded-2xl overflow-hidden bg-[#2b1d24] aspect-[4/3] mb-3 border-2 border-[#ffc2d8] flex items-center justify-center">
+        <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
+        <p id="camera-fallback-msg" class="hidden text-xs text-white/90 px-4 font-semibold">
+          Kamera tidak tersedia atau izin diblokir browser. Kamu tetap bisa memilih foto lucu dari galeri!
+        </p>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="pick-gallery-btn" type="button"
+          class="flex-1 py-2.5 rounded-xl bg-[#f3edff] hover:bg-[#e5d9ff] text-[#6b4fbb] font-extrabold text-xs cursor-pointer">
+          🖼️ Pilih Galeri
+        </button>
+        <button id="capture-photo-btn" type="button"
+          class="flex-1 py-2.5 rounded-xl bg-[#ff7aa8] hover:bg-[#ff6699] text-white font-extrabold text-xs shadow-sm cursor-pointer">
+          📸 Jepret & Kirim
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FIREBASE & GITHUB SETUP MODAL ================= -->
+  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#fffdf7] border-4 border-white rounded-[28px] w-full max-w-lg max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-[#ffe3ee] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#ffc2d8]">
+        <h3 class="font-kawaii text-lg font-bold text-[#e65286]">⚙️ Firebase Real-time & GitHub</h3>
+        <button id="close-setup-btn" class="w-8 h-8 rounded-full bg-white text-[#e65286] font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto kawaii-scroll space-y-4 text-xs sm:text-sm">
+        <div class="bg-[#fff2f7] p-3.5 rounded-2xl border border-[#ffd6e7]">
+          <p class="font-extrabold text-[#d64579] mb-1">1. Hubungkan Firebase Realtime Database</p>
+          <p class="text-xs text-[#7d5262] mb-2">
+            Tempelkan objek <code class="bg-white px-1.5 py-0.5 rounded font-mono text-[#e65286]">firebaseConfig</code> dari Firebase Console kamu (pastikan fitur <b>Realtime Database</b> sudah dibuat dalam mode <i>Test Mode</i>):
+          </p>
+          <textarea id="firebase-config-input" rows="5" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "project-kamu.firebaseapp.com",
+  "databaseURL": "https://project-kamu-default-rtdb.firebaseio.com",
+  "projectId": "project-kamu"
+}' class="w-full p-2.5 rounded-xl bg-white border-2 border-[#ffc7dd] font-mono text-[11px] text-[#5e3a47] focus:outline-none focus:border-[#ff7aa8]"></textarea>
+          <div class="flex gap-2 mt-2.5">
+            <button id="save-firebase-btn" type="button"
+              class="flex-1 py-2.5 rounded-xl bg-[#ff7aa8] hover:bg-[#ff6699] text-white font-extrabold text-xs cursor-pointer">
+              🔗 Hubungkan Firebase Sekarang
+            </button>
+            <button id="reset-firebase-btn" type="button"
+              class="px-3 py-2.5 rounded-xl bg-white border border-[#ffc7dd] text-[#8c6473] font-bold text-xs hover:bg-[#fff0f5] cursor-pointer">
+              Mode Lokal
+            </button>
+          </div>
+          <p id="firebase-status-text" class="text-[11px] font-bold text-[#2d6a4f] mt-2"></p>
+        </div>
+
+        <div class="bg-[#f4eeff] p-3.5 rounded-2xl border border-[#dfd3ff]">
+          <p class="font-extrabold text-[#6b4fbb] mb-1.5">2. Cara Upload ke GitHub Pages</p>
+          <ol class="list-decimal list-inside space-y-1 text-xs text-[#5b468a] font-semibold">
+            <li>Buat repositori baru di <b>GitHub</b> (misal: <code class="bg-white px-1 rounded">mochichat-room</code>).</li>
+            <li>Simpan kode halaman ini sebagai file bernama <b><code class="bg-white px-1 rounded">index.html</code></b> lalu upload ke repositori tersebut.</li>
+            <li>Buka menu <b>Settings &rarr; Pages</b> di GitHub, pilih branch <b>main</b> lalu klik <b>Save</b>.</li>
+            <li>Bagikan link GitHub Pages beserta <b>Kode Room</b> (misal: <code class="bg-white px-1 rounded">MOCHI-01</code>) ke temanmu untuk saling saut-sautan!</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // ==================== STATE & CONSTANTS ====================
+    const AVATARS = ['🐰', '🐱', '🐻', '🍓', '🍑', '🧁', '🐼', '🦊', '🐣', '🦄', '🐸', '🎀'];
+    const EMOJIS = [
+      '🍓', '🍑', '🍒', '🧁', '🍩', '🍪', '🧋', '🍡', '🍦', '🍭',
+      '🐰', '🐱', '🐻', '🐼', '🐶', '🦊', '🐣', '🦄', '🐸', '🦋',
+      '💖', '💕', '💗', '💓', '✨', '🌸', '🌷', '🎀', '🧸', '🎈',
+      '😊', '🥰', '😍', '🥺', '😂', '😭', '🤭', '😴', '🥳', '🫶'
+    ];
+
+    const QUICK_REACTIONS = [
+      { id: 'heart', icon: '❤️' },
+      { id: 'laugh', icon: '😂' },
+      { id: 'wow',   icon: '😮' },
+      { id: 'sad',   icon: '😢' },
+      { id: 'angry', icon: '😡' },
+      { id: 'like',  icon: '👍' }
+    ];
+
+    const PROFILE_STORE_KEY = 'mochichat_user_profiles_v1';
+    const LAST_SESSION_KEY = 'mochichat_last_session_v1';
+
+    function loadUserProfiles() {
+      try {
+        return JSON.parse(localStorage.getItem(PROFILE_STORE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveUserProfiles(profiles) {
+      try {
+        localStorage.setItem(PROFILE_STORE_KEY, JSON.stringify(profiles));
+      } catch {}
+    }
+
+    function resolveUserId(name, avatar) {
+      const profiles = loadUserProfiles();
+      const key = `${name.trim().toLowerCase()}|${avatar}`;
+      if (profiles[key]) {
+        return profiles[key];
+      }
+      const newId = 'user_' + Math.random().toString(36).slice(2, 10);
+      profiles[key] = newId;
+      saveUserProfiles(profiles);
+      return newId;
+    }
+
+    let currentUser = {
+      id: 'user_' + Math.random().toString(36).slice(2, 10),
+      name: '',
+      avatar: '🐰',
+      room: 'MOCHI-01'
+    };
+
+    let messages = [];
+    let seenMessageIds = new Set();
+    let initialRoomLoadDone = false;
+    let toastTimeout = null;
+    let replyTarget = null;
+    let pendingDeleteId = null;
+    let activeReactionBarMsgId = null;
+    let firebaseDb = null;
+    let firebaseRoomRef = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordInterval = null;
+    let recordSeconds = 0;
+    let cameraStream = null;
+
+    // ==================== DOM ELEMENTS ====================
+    const loginScreen = document.getElementById('login-screen');
+    const chatScreen = document.getElementById('chat-screen');
+    const avatarGrid = document.getElementById('avatar-grid');
+    const usernameInput = document.getElementById('username-input');
+    const roomInput = document.getElementById('room-input');
+    const joinBtn = document.getElementById('join-btn');
+
+    const headerRoomCode = document.getElementById('header-room-code');
+    const copyRoomBtn = document.getElementById('copy-room-btn');
+    const copyStatus = document.getElementById('copy-status');
+    const connectionBadge = document.getElementById('connection-badge');
+    const messagesContainer = document.getElementById('messages-container');
+
+    const chatNotifToast = document.getElementById('chat-notif-toast');
+    const chatNotifText = document.getElementById('chat-notif-text');
+
+    const replyBar = document.getElementById('reply-bar');
+    const replyToName = document.getElementById('reply-to-name');
+    const replyToText = document.getElementById('reply-to-text');
+    const cancelReplyBtn = document.getElementById('cancel-reply-btn');
+
+    const emojiDrawer = document.getElementById('emoji-drawer');
+    const emojiGrid = document.getElementById('emoji-grid');
+    const emojiToggleBtn = document.getElementById('emoji-toggle-btn');
+
+    const messageInput = document.getElementById('message-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    const cameraBtn = document.getElementById('camera-btn');
+    const cameraModal = document.getElementById('camera-modal');
+    const closeCameraBtn = document.getElementById('close-camera-btn');
+    const cameraVideo = document.getElementById('camera-video');
+    const cameraFallbackMsg = document.getElementById('camera-fallback-msg');
+    const capturePhotoBtn = document.getElementById('capture-photo-btn');
+    const pickGalleryBtn = document.getElementById('pick-gallery-btn');
+    const photoFileInput = document.getElementById('photo-file-input');
+
+    const vnBtn = document.getElementById('vn-btn');
+    const recordingBar = document.getElementById('recording-bar');
+    const inputBar = document.getElementById('input-bar');
+    const recordTimer = document.getElementById('record-timer');
+    const cancelVnBtn = document.getElementById('cancel-vn-btn');
+    const sendVnBtn = document.getElementById('send-vn-btn');
+
+    const setupModal = document.getElementById('setup-modal');
+    const firebaseConfigInput = document.getElementById('firebase-config-input');
+    const saveFirebaseBtn = document.getElementById('save-firebase-btn');
+    const resetFirebaseBtn = document.getElementById('reset-firebase-btn');
+    const firebaseStatusText = document.getElementById('firebase-status-text');
+
+    // ==================== INITIALIZATION ====================
+    function init() {
+      restoreLastSessionInputs();
+      renderAvatars();
+      renderEmojis();
+      loadSavedFirebase();
+
+      // Auto-refresh time/date labels every 30s so day/clock changes reflect automatically
+      setInterval(() => {
+        if (!chatScreen.classList.contains('hidden')) {
+          renderMessages();
+        }
+      }, 30000);
+
+      document.addEventListener('click', e => {
+        if (activeReactionBarMsgId && !e.target.closest('.reaction-bar-wrap') && !e.target.closest('.react-trigger-btn')) {
+          activeReactionBarMsgId = null;
+          renderMessages();
+        }
+      });
+    }
+
+    function restoreLastSessionInputs() {
+      try {
+        const last = JSON.parse(localStorage.getItem(LAST_SESSION_KEY) || 'null');
+        if (last) {
+          if (last.name) usernameInput.value = last.name;
+          if (last.avatar && AVATARS.includes(last.avatar)) currentUser.avatar = last.avatar;
+          if (last.room) roomInput.value = last.room;
+        }
+      } catch {}
+    }
+
+    function renderAvatars() {
+      avatarGrid.innerHTML = '';
+      AVATARS.forEach(av => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = av;
+        btn.className = `text-xl sm:text-2xl p-1.5 rounded-xl transition cursor-pointer flex items-center justify-center ${
+          currentUser.avatar === av
+            ? 'bg-[#ff7aa8] scale-110 shadow-sm'
+            : 'bg-white hover:bg-[#ffe3ee]'
+        }`;
+        btn.onclick = () => {
+          currentUser.avatar = av;
+          renderAvatars();
+        };
+        avatarGrid.appendChild(btn);
+      });
+    }
+
+    function renderEmojis() {
+      emojiGrid.innerHTML = '';
+      EMOJIS.forEach(em => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = em;
+        btn.className = 'text-xl p-1.5 rounded-xl hover:bg-white active:scale-90 transition cursor-pointer';
+        btn.onclick = () => {
+          messageInput.value += em;
+          messageInput.focus();
+        };
+        emojiGrid.appendChild(btn);
+      });
+    }
+
+    // ==================== CHAT NOTIFICATION ("hehee") ====================
+    function showChatNotif(senderName, previewText) {
+      if (toastTimeout) clearTimeout(toastTimeout);
+      chatNotifText.textContent = `hehee! ${senderName}: ${previewText}`;
+      chatNotifToast.classList.remove('hidden');
+
+      playSoftChime();
+
+      if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(`MochiChat • ${currentUser.room}`, {
+            body: `hehee! ${senderName}: ${previewText}`
+          });
+        } catch {}
+      }
+
+      toastTimeout = setTimeout(() => {
+        chatNotifToast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function playSoftChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(784, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1046.5, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.23);
+      } catch {}
+    }
+
+    function checkNewIncomingNotifications(newList) {
+      if (!initialRoomLoadDone) {
+        seenMessageIds = new Set(newList.map(m => m.id));
+        initialRoomLoadDone = true;
+        return;
+      }
+
+      for (const msg of newList) {
+        if (!seenMessageIds.has(msg.id)) {
+          seenMessageIds.add(msg.id);
+          if (!isMessageFromMe(msg)) {
+            let preview = msg.text || '';
+            if (msg.type === 'image') preview = '📷 Mengirim foto';
+            if (msg.type === 'audio') preview = '🎤 Voice note';
+            showChatNotif(msg.senderName || 'Teman', preview);
+          }
+        }
+      }
+    }
+
+    // ==================== ROOM & NAVIGATION ====================
+    joinBtn.onclick = () => {
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+
+      const rawName = usernameInput.value.trim();
+      const rawRoom = roomInput.value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '');
+
+      const finalName = rawName || `Mochi-${Math.floor(100 + Math.random() * 899)}`;
+      const finalRoom = rawRoom || 'MOCHI-01';
+
+      currentUser.name = finalName;
+      currentUser.room = finalRoom;
+      currentUser.id = resolveUserId(finalName, currentUser.avatar);
+
+      localStorage.setItem(LAST_SESSION_KEY, JSON.stringify({
+        id: currentUser.id,
+        name: currentUser.name,
+        avatar: currentUser.avatar,
+        room: currentUser.room
+      }));
+
+      headerRoomCode.textContent = currentUser.room;
+      loginScreen.classList.add('hidden');
+      chatScreen.classList.remove('hidden');
+
+      startRoomSession();
+    };
+
+    document.getElementById('leave-btn').onclick = () => {
+      if (firebaseRoomRef) {
+        firebaseRoomRef.off();
+        firebaseRoomRef = null;
+      }
+      pendingDeleteId = null;
+      activeReactionBarMsgId = null;
+      clearReply();
+      emojiDrawer.classList.add('hidden');
+      chatScreen.classList.add('hidden');
+      loginScreen.classList.remove('hidden');
+    };
+
+    copyRoomBtn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(currentUser.room);
+        copyStatus.textContent = 'Tersalin!';
+        setTimeout(() => (copyStatus.textContent = 'Salin'), 1800);
+      } catch {
+        copyStatus.textContent = currentUser.room;
+      }
+    };
+
+    // ==================== DATA SYNC (LOCAL & FIREBASE) ====================
+    function getLocalStorageKey() {
+      return `mochichat_room_${currentUser.room}`;
+    }
+
+    function startRoomSession() {
+      messages = [];
+      seenMessageIds = new Set();
+      initialRoomLoadDone = false;
+      pendingDeleteId = null;
+      activeReactionBarMsgId = null;
+
+      if (firebaseDb) {
+        connectionBadge.textContent = '● Firebase Live';
+        connectionBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#ffe0ec] text-[#d6336c] shrink-0';
+
+        if (firebaseRoomRef) firebaseRoomRef.off();
+        firebaseRoomRef = firebaseDb.ref(`rooms/${currentUser.room}/messages`);
+
+        firebaseRoomRef.on('value', snapshot => {
+          const val = snapshot.val();
+          if (!val) {
+            messages = [];
+          } else {
+            messages = Object.keys(val).map(key => ({
+              id: key,
+              ...val[key]
+            })).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+          }
+          checkNewIncomingNotifications(messages);
+          renderMessages();
+        });
+      } else {
+        connectionBadge.textContent = '● Lokal';
+        connectionBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#d8f3dc] text-[#2d6a4f] shrink-0';
+
+        const saved = localStorage.getItem(getLocalStorageKey());
+        if (saved) {
+          messages = JSON.parse(saved);
+        } else {
+          const nowTs = Date.now();
+          messages = [
+            {
+              id: 'welcome_1',
+              senderId: 'bot_mochi',
+              senderName: 'Mochi Admin',
+              senderAvatar: '🍓',
+              type: 'text',
+              text: `Selamat datang di Room ${currentUser.room}! Kirim pesan, foto, VN, reaksi emoji, atau klik "Reply" untuk saut-sautan yaa 🎀`,
+              time: formatClock(nowTs),
+              timestamp: nowTs,
+              reactions: {}
+            }
+          ];
+          saveLocalMessages();
+        }
+        checkNewIncomingNotifications(messages);
+        renderMessages();
+      }
+    }
+
+    function saveLocalMessages() {
+      try {
+        localStorage.setItem(getLocalStorageKey(), JSON.stringify(messages));
+      } catch (e) {
+        console.warn('Storage penuh, membersihkan pesan lama:', e);
+        if (messages.length > 15) {
+          messages = messages.slice(-15);
+          localStorage.setItem(getLocalStorageKey(), JSON.stringify(messages));
+        }
+      }
+    }
+
+    function pushMessage(payload) {
+      const nowTs = Date.now();
+      const msgData = {
+        senderId: currentUser.id,
+        senderName: currentUser.name,
+        senderAvatar: currentUser.avatar,
+        time: formatClock(nowTs),
+        timestamp: nowTs,
+        replyTo: replyTarget ? { ...replyTarget } : null,
+        reactions: {},
+        ...payload
+      };
+
+      clearReply();
+      emojiDrawer.classList.add('hidden');
+
+      if (firebaseDb && firebaseRoomRef) {
+        const newRef = firebaseRoomRef.push();
+        newRef.set(msgData);
+      } else {
+        msgData.id = 'msg_' + nowTs + '_' + Math.random().toString(36).slice(2, 6);
+        messages.push(msgData);
+        seenMessageIds.add(msgData.id);
+        saveLocalMessages();
+        renderMessages();
+      }
+    }
+
+    // ==================== QUICK EMOJI REACTIONS (❤️ 😂 😮 😢 😡 👍) ====================
+    function toggleQuickReaction(msgId, reactionObj) {
+      const targetMsg = messages.find(m => m.id === msgId);
+      if (!targetMsg) return;
+
+      activeReactionBarMsgId = null;
+      const currentReactions = { ...(targetMsg.reactions || {}) };
+      const existing = currentReactions[reactionObj.id] || {
+        id: reactionObj.id,
+        icon: reactionObj.icon,
+        users: {}
+      };
+
+      const usersMap = { ...(existing.users || {}) };
+      if (usersMap[currentUser.id]) {
+        delete usersMap[currentUser.id];
+      } else {
+        usersMap[currentUser.id] = currentUser.name;
+      }
+
+      const count = Object.keys(usersMap).length;
+      if (count === 0) {
+        delete currentReactions[reactionObj.id];
+      } else {
+        currentReactions[reactionObj.id] = {
+          id: reactionObj.id,
+          icon: reactionObj.icon,
+          users: usersMap
+        };
+      }
+
+      if (firebaseDb && firebaseRoomRef) {
+        firebaseRoomRef.child(`${msgId}/reactions`).set(currentReactions);
+      } else {
+        targetMsg.reactions = currentReactions;
+        saveLocalMessages();
+        renderMessages();
+      }
+    }
+
+    // ==================== INSTANT BUBBLE DELETE ====================
+    function deleteMessageById(id) {
+      pendingDeleteId = null;
+      const bubbleEl = document.querySelector(`[data-msg-id="${id}"]`);
+      const executeRemoval = () => {
+        if (firebaseDb && firebaseRoomRef) {
+          firebaseRoomRef.child(id).remove();
+        } else {
+          messages = messages.filter(m => m.id !== id);
+          seenMessageIds.delete(id);
+          saveLocalMessages();
+          renderMessages();
+        }
+      };
+
+      if (bubbleEl) {
+        bubbleEl.classList.add('bubble-vanish');
+        setTimeout(executeRemoval, 250);
+      } else {
+        executeRemoval();
+      }
+    }
+
+    // ==================== DATE & CLOCK HELPERS ====================
+    function getCalendarDayKey(ts) {
+      const d = new Date(ts || Date.now());
+      return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    }
+
+    function formatDayHeader(ts) {
+      const d = new Date(ts || Date.now());
+      const now = new Date();
+
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const msgDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      const diffDays = Math.round((todayStart - msgDayStart) / 86400000);
+
+      if (diffDays === 0) return 'Today';
+      if (diffDays === 1) return 'Yesterday';
+
+      return d.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    function formatMessageTimeLabel(msg) {
+      const ts = msg.timestamp || Date.now();
+      const clock = formatClock(ts);
+      const d = new Date(ts);
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const msgDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      const diffDays = Math.round((todayStart - msgDayStart) / 86400000);
+
+      if (diffDays === 0) return `Today • ${clock}`;
+      if (diffDays === 1) return `Yesterday • ${clock}`;
+      return `${clock}`;
+    }
+
+    // ==================== RENDER CHAT BUBBLES ====================
+    function isMessageFromMe(msg) {
+      if (msg.senderId && msg.senderId === currentUser.id) return true;
+      if (
+        msg.senderName &&
+        currentUser.name &&
+        msg.senderName.trim().toLowerCase() === currentUser.name.trim().toLowerCase() &&
+        msg.senderAvatar === currentUser.avatar
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    function renderMessages() {
+      messagesContainer.innerHTML = '';
+
+      if (messages.length === 0) {
+        messagesContainer.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-10 opacity-75">
+            <div class="text-4xl mb-2">🧁</div>
+            <p class="text-sm font-extrabold text-[#9e7383]">Room ${currentUser.room} masih kosong</p>
+            <p class="text-xs text-[#b58c9b]">Mulai obrolan manis pertamamu di bawah!</p>
+          </div>
+        `;
+        return;
+      }
+
+      let lastDayKey = null;
+
+      messages.forEach(msg => {
+        const msgTs = msg.timestamp || Date.now();
+        const dayKey = getCalendarDayKey(msgTs);
+
+        if (dayKey !== lastDayKey) {
+          lastDayKey = dayKey;
+          const dateDivider = document.createElement('div');
+          dateDivider.className = 'flex items-center justify-center my-2';
+          dateDivider.innerHTML = `
+            <span class="bg-white/95 border border-[#ffd6e7] text-[#8c6473] text-[11px] font-extrabold px-3 py-0.5 rounded-full shadow-2xs">
+              ${escapeHtml(formatDayHeader(msgTs))}
+            </span>
+          `;
+          messagesContainer.appendChild(dateDivider);
+        }
+
+        const isMe = isMessageFromMe(msg);
+        const isConfirmingThis = pendingDeleteId === msg.id;
+        const isPickerOpen = activeReactionBarMsgId === msg.id;
+
+        const wrapper = document.createElement('div');
+        wrapper.setAttribute('data-msg-id', msg.id);
+        wrapper.className = `flex items-end gap-2 bubble-enter ${isMe ? 'justify-end' : 'justify-start'}`;
+
+        // Avatar
+        const avatarHtml = `
+          <div class="w-8 h-8 rounded-2xl bg-white border-2 ${isMe ? 'border-[#ffb3cf]' : 'border-[#dcd0ff]'} flex items-center justify-center text-base shadow-xs shrink-0">
+            ${escapeHtml(msg.senderAvatar || '🐰')}
+          </div>
+        `;
+
+        // Reply Quote Block
+        let replyHtml = '';
+        if (msg.replyTo) {
+          replyHtml = `
+            <div class="mb-1.5 px-2.5 py-1.5 rounded-xl text-[11px] border-l-4 ${
+              isMe
+                ? 'bg-white/25 border-white text-white'
+                : 'bg-[#f4eeff] border-[#9b7ede] text-[#5b468a]'
+            }">
+              <div class="font-extrabold truncate">↩ ${escapeHtml(msg.replyTo.senderName)}</div>
+              <div class="truncate opacity-90">${escapeHtml(msg.replyTo.previewText)}</div>
+            </div>
+          `;
+        }
+
+        // Content Body (Text / Image / Audio)
+        let bodyHtml = '';
+        if (msg.type === 'image') {
+          bodyHtml = `
+            <div class="rounded-2xl overflow-hidden border-2 border-white/60 my-0.5 max-w-[230px]">
+              <img src="${msg.imageData}" alt="Foto" class="w-full h-auto block object-cover" />
+            </div>
+          `;
+        } else if (msg.type === 'audio') {
+          bodyHtml = `
+            <div class="flex items-center gap-2 py-1">
+              <span class="text-base">🎵</span>
+              <audio controls src="${msg.audioData}" class="h-8 w-44 sm:w-52 rounded-lg"></audio>
+            </div>
+          `;
+        } else {
+          bodyHtml = `<p class="text-sm font-semibold leading-relaxed break-words whitespace-pre-wrap">${escapeHtml(msg.text || '')}</p>`;
+        }
+
+        // Floating Quick Reaction Bar (❤️ 😂 😮 😢 😡 👍)
+        let pickerBarHtml = '';
+        if (isPickerOpen) {
+          const btns = QUICK_REACTIONS.map(r => {
+            const isSelected = msg.reactions && msg.reactions[r.id] && msg.reactions[r.id].users && msg.reactions[r.id].users[currentUser.id];
+            return `
+              <button type="button" data-rx-id="${r.id}"
+                class="quick-rx-btn w-8 h-8 rounded-full text-lg flex items-center justify-center transition hover:scale-125 active:scale-95 cursor-pointer ${
+                  isSelected ? 'bg-[#ffe0ec] ring-2 ring-[#ff7aa8]' : 'hover:bg-[#fff0f6]'
+                }">
+                ${r.icon}
+              </button>
+            `;
+          }).join('');
+
+          pickerBarHtml = `
+            <div class="reaction-bar-wrap flex items-center gap-1 bg-white border-2 border-[#ffc2d8] rounded-full px-2 py-1 shadow-md mb-1">
+              ${btns}
+            </div>
+          `;
+        }
+
+        // Active Reactions Pill Display
+        const reactionList = msg.reactions ? Object.values(msg.reactions) : [];
+        let reactionsHtml = '';
+        if (reactionList.length > 0) {
+          const chips = reactionList.map(r => {
+            const count = r.users ? Object.keys(r.users).length : 0;
+            const reactedByMe = r.users && Boolean(r.users[currentUser.id]);
+            return `
+              <button type="button" data-rx-id="${escapeHtml(r.id)}"
+                class="rx-chip inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-extrabold border shadow-2xs transition cursor-pointer ${
+                  reactedByMe
+                    ? 'bg-[#ffe0ec] border-[#ff7aa8] text-[#c92a65]'
+                    : 'bg-white border-[#e5d9f2] text-[#5e3a47] hover:bg-[#fff5f9]'
+                }">
+                <span>${escapeHtml(r.icon)}</span>
+                ${count > 1 ? `<span class="text-[10px] opacity-85">${count}</span>` : ''}
+              </button>
+            `;
+          }).join('');
+
+          reactionsHtml = `
+            <div class="flex flex-wrap gap-1 -mt-1.5 mb-0.5 px-1.5 z-10 ${isMe ? 'justify-end' : 'justify-start'}">
+              ${chips}
+            </div>
+          `;
+        }
+
+        // Action Controls (Timestamp + Reaksi + Reply + Clear Delete Confirmation)
+        const controlsHtml = isConfirmingThis
+          ? `
+            <div class="flex flex-wrap items-center gap-1.5 mt-1 px-1 text-[10px] font-extrabold bg-[#ffe3ee] border border-[#ffb8d2] text-[#c92a2a] rounded-xl py-1 px-2">
+              <span>Yakin pesan ini dihapus?</span>
+              <button type="button" class="confirm-yes-btn bg-[#e03131] text-white px-2 py-0.5 rounded-lg hover:bg-[#c92a2a] cursor-pointer">
+                Ya, Hapus
+              </button>
+              <button type="button" class="confirm-no-btn bg-white text-[#6b4fbb] px-2 py-0.5 rounded-lg border border-[#ffc2d8] cursor-pointer">
+                Batal
+              </button>
+            </div>
+          `
+          : `
+            <div class="flex items-center gap-2 mt-0.5 px-1 text-[10px] font-bold text-[#a88290]">
+              <span>${escapeHtml(formatMessageTimeLabel(msg))}</span>
+              <button type="button" class="react-trigger-btn hover:text-[#e65286] cursor-pointer">
+                😊+ Reaksi
+              </button>
+              <button type="button" class="reply-action hover:text-[#6b4fbb] cursor-pointer">
+                ↩ Reply
+              </button>
+              <button type="button" class="delete-action hover:text-[#e63946] cursor-pointer">
+                🗑️ Hapus
+              </button>
+            </div>
+          `;
+
+        // Bubble Card
+        const bubbleHtml = `
+          <div class="max-w-[78%] sm:max-w-[70%] flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <span class="text-[11px] font-extrabold text-[#9e7383] mb-0.5 px-1">
+              ${isMe ? 'Kamu' : escapeHtml(msg.senderName)}
+            </span>
+
+            ${pickerBarHtml}
+
+            <div class="px-3.5 py-2.5 rounded-[22px] shadow-xs ${
+              isMe
+                ? 'bg-gradient-to-br from-[#ff7aa8] to-[#ff92b8] text-white rounded-br-md'
+                : 'bg-white border-2 border-[#ffe0ec] text-[#5e3a47] rounded-bl-md'
+            }">
+              ${replyHtml}
+              ${bodyHtml}
+            </div>
+
+            ${reactionsHtml}
+            ${controlsHtml}
+          </div>
+        `;
+
+        wrapper.innerHTML = isMe ? bubbleHtml + avatarHtml : avatarHtml + bubbleHtml;
+
+        wrapper.querySelectorAll('.quick-rx-btn').forEach(btn => {
+          const rxId = btn.getAttribute('data-rx-id');
+          const found = QUICK_REACTIONS.find(r => r.id === rxId);
+          if (found) {
+            btn.onclick = e => {
+              e.stopPropagation();
+              toggleQuickReaction(msg.id, found);
+            };
+          }
+        });
+
+        wrapper.querySelectorAll('.rx-chip').forEach(chip => {
+          const rxId = chip.getAttribute('data-rx-id');
+          const found = QUICK_REACTIONS.find(r => r.id === rxId) || (msg.reactions && msg.reactions[rxId]);
+          if (found) {
+            chip.onclick = e => {
+              e.stopPropagation();
+              toggleQuickReaction(msg.id, found);
+            };
+          }
+        });
+
+        const reactTrigger = wrapper.querySelector('.react-trigger-btn');
+        if (reactTrigger) {
+          reactTrigger.onclick = e => {
+            e.stopPropagation();
+            pendingDeleteId = null;
+            activeReactionBarMsgId = activeReactionBarMsgId === msg.id ? null : msg.id;
+            renderMessages();
+          };
+        }
+
+        const replyBtn = wrapper.querySelector('.reply-action');
+        if (replyBtn) {
+          replyBtn.onclick = () => {
+            pendingDeleteId = null;
+            activeReactionBarMsgId = null;
+            setReplyTarget(msg);
+          };
+        }
+
+        const delBtn = wrapper.querySelector('.delete-action');
+        if (delBtn) {
+          delBtn.onclick = () => {
+            activeReactionBarMsgId = null;
+            pendingDeleteId = msg.id;
+            renderMessages();
+          };
+        }
+
+        const confirmYesBtn = wrapper.querySelector('.confirm-yes-btn');
+        if (confirmYesBtn) {
+          confirmYesBtn.onclick = () => deleteMessageById(msg.id);
+        }
+
+        const confirmNoBtn = wrapper.querySelector('.confirm-no-btn');
+        if (confirmNoBtn) {
+          confirmNoBtn.onclick = () => {
+            pendingDeleteId = null;
+            renderMessages();
+          };
+        }
+
+        messagesContainer.appendChild(wrapper);
+      });
+
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // ==================== REPLY / SAUT-SAUTAN ====================
+    function setReplyTarget(msg) {
+      let preview = msg.text || '';
+      if (msg.type === 'image') preview = '📷 Mengirim foto';
+      if (msg.type === 'audio') preview = '🎤 Voice note';
+
+      replyTarget = {
+        id: msg.id,
+        senderName: isMessageFromMe(msg) ? 'Kamu' : msg.senderName,
+        previewText: preview
+      };
+
+      replyToName.textContent = replyTarget.senderName;
+      replyToText.textContent = replyTarget.previewText;
+      replyBar.classList.remove('hidden');
+      messageInput.focus();
+    }
+
+    function clearReply() {
+      replyTarget = null;
+      replyBar.classList.add('hidden');
+    }
+
+    cancelReplyBtn.onclick = clearReply;
+
+    // ==================== TEXT & EMOJI SEND ====================
+    function handleSendText() {
+      const text = messageInput.value.trim();
+      if (!text) return;
+      messageInput.value = '';
+      pushMessage({ type: 'text', text });
+    }
+
+    sendBtn.onclick = handleSendText;
+    messageInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendText();
+      }
+    });
+
+    emojiToggleBtn.onclick = () => {
+      emojiDrawer.classList.toggle('hidden');
+    };
+
+    // ==================== CAMERA & GALLERY PHOTO ====================
+    cameraBtn.onclick = async () => {
+      cameraModal.classList.remove('hidden');
+      cameraFallbackMsg.classList.add('hidden');
+      cameraVideo.classList.remove('hidden');
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        cameraVideo.srcObject = cameraStream;
+      } catch {
+        cameraVideo.classList.add('hidden');
+        cameraFallbackMsg.classList.remove('hidden');
+      }
+    };
+
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      cameraModal.classList.add('hidden');
+    }
+
+    closeCameraBtn.onclick = stopCameraStream;
+
+    capturePhotoBtn.onclick = () => {
+      if (!cameraStream) {
+        photoFileInput.click();
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      const maxW = 480;
+      const scale = Math.min(1, maxW / (cameraVideo.videoWidth || 480));
+      canvas.width = (cameraVideo.videoWidth || 480) * scale;
+      canvas.height = (cameraVideo.videoHeight || 360) * scale;
+
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+      const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+      stopCameraStream();
+      pushMessage({ type: 'image', imageData: compressedDataUrl });
+    };
+
+    pickGalleryBtn.onclick = () => {
+      photoFileInput.click();
+    };
+
+    photoFileInput.onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 480;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+          stopCameraStream();
+          pushMessage({ type: 'image', imageData: compressedDataUrl });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      photoFileInput.value = '';
+    };
+
+    // ==================== VOICE NOTE RECORDING ====================
+    vnBtn.onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+        };
+
+        mediaRecorder.start();
+        startRecordingUI();
+      } catch {
+        const chimeDataUrl = generateCuteChimeWav();
+        pushMessage({ type: 'audio', audioData: chimeDataUrl });
+      }
+    };
+
+    function startRecordingUI() {
+      recordSeconds = 0;
+      recordTimer.textContent = '00:00';
+      inputBar.classList.add('hidden');
+      emojiDrawer.classList.add('hidden');
+      recordingBar.classList.remove('hidden');
+
+      recordInterval = setInterval(() => {
+        recordSeconds++;
+        const mins = String(Math.floor(recordSeconds / 60)).padStart(2, '0');
+        const secs = String(recordSeconds % 60).padStart(2, '0');
+        recordTimer.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopRecordingUI() {
+      clearInterval(recordInterval);
+      recordingBar.classList.add('hidden');
+      inputBar.classList.remove('hidden');
+    }
+
+    cancelVnBtn.onclick = () => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.onstop = () => {
+          mediaRecorder.stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.stop();
+      }
+      stopRecordingUI();
+    };
+
+    sendVnBtn.onclick = () => {
+      if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+        stopRecordingUI();
+        return;
+      }
+
+      mediaRecorder.onstop = () => {
+        mediaRecorder.stream.getTracks().forEach(t => t.stop());
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          pushMessage({ type: 'audio', audioData: reader.result });
+        };
+        reader.readAsDataURL(audioBlob);
+      };
+
+      mediaRecorder.stop();
+      stopRecordingUI();
+    };
+
+    function generateCuteChimeWav() {
+      const sampleRate = 22050;
+      const duration = 1.1;
+      const numSamples = Math.floor(sampleRate * duration);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const noteIdx = Math.min(3, Math.floor(t / 0.25));
+        const freq = notes[noteIdx];
+        const env = Math.exp(-3 * (t % 0.25));
+        const sample = Math.sin(2 * Math.PI * freq * t) * 0.35 * env;
+        view.setInt16(44 + i * 2, sample * 32767, true);
+      }
+
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+      return 'data:audio/wav;base64,' + btoa(binary);
+    }
+
+    // ==================== FIREBASE CONFIGURATION ====================
+    document.getElementById('open-setup-login').onclick = () => setupModal.classList.remove('hidden');
+    document.getElementById('open-setup-chat').onclick = () => setupModal.classList.remove('hidden');
+    document.getElementById('close-setup-btn').onclick = () => setupModal.classList.add('hidden');
+
+    function connectFirebase(configObj) {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(configObj);
+        } else {
+          firebase.app().delete().then(() => firebase.initializeApp(configObj));
+        }
+        firebaseDb = firebase.database();
+        firebaseStatusText.textContent = '✅ Terhubung ke Firebase Realtime Database!';
+        firebaseStatusText.className = 'text-[11px] font-bold text-[#2d6a4f] mt-2';
+
+        if (!chatScreen.classList.contains('hidden')) {
+          startRoomSession();
+        }
+      } catch (err) {
+        firebaseStatusText.textContent = '❌ Gagal menghubungkan: ' + err.message;
+        firebaseStatusText.className = 'text-[11px] font-bold text-[#e63946] mt-2';
+      }
+    }
+
+    function loadSavedFirebase() {
+      const saved = localStorage.getItem('mochichat_firebase_config');
+      if (saved) {
+        firebaseConfigInput.value = saved;
+        try {
+          connectFirebase(JSON.parse(saved));
+        } catch (e) {
+          console.warn('Invalid saved Firebase config');
+        }
+      }
+    }
+
+    saveFirebaseBtn.onclick = () => {
+      try {
+        let raw = firebaseConfigInput.value.trim();
+        const match = raw.match(/\{[\s\S]*\}/);
+        if (match) raw = match[0];
+        const jsonReady = raw.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"');
+        const parsed = JSON.parse(jsonReady);
+
+        if (!parsed.databaseURL) {
+          throw new Error('Pastikan "databaseURL" ada di dalam firebaseConfig!');
+        }
+
+        localStorage.setItem('mochichat_firebase_config', JSON.stringify(parsed, null, 2));
+        connectFirebase(parsed);
+      } catch (err) {
+        firebaseStatusText.textContent = '❌ Format config tidak valid: ' + err.message;
+        firebaseStatusText.className = 'text-[11px] font-bold text-[#e63946] mt-2';
+      }
+    };
+
+    resetFirebaseBtn.onclick = () => {
+      localStorage.removeItem('mochichat_firebase_config');
+      firebaseConfigInput.value = '';
+      firebaseDb = null;
+      if (firebaseRoomRef) {
+        firebaseRoomRef.off();
+        firebaseRoomRef = null;
+      }
+      firebaseStatusText.textContent = 'ℹ️ Kembali ke Mode Lokal.';
+      if (!chatScreen.classList.contains('hidden')) {
+        startRoomSession();
+      }
+    };
+
+    // ==================== HELPERS ====================
+    function formatClock(ts) {
+      const date = new Date(ts || Date.now());
+      const h = String(date.getHours()).padStart(2, '0');
+      const m = String(date.getMinutes()).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
