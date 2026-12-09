@@ -1418,15 +1418,30 @@
     }
 
     function loadSavedFirebase() {
+      const defaultConfig = {
+        apiKey: "AIzaSyAhxoK3QVL4jwMQIWZpWOA9ecx29aoL8l8",
+        authDomain: "https://firebaseapp.com",
+        databaseURL: "https://firebasedatabase.app",
+        projectId: "liooo-good",
+        storageBucket: "liooo-good.firebasestorage.app",
+        messagingSenderId: "712952095405",
+        appId: "1:712952095405:web:344a654f8fbdbbbdda5c24",
+        measurementId: "G-XLVRXRT4ZR"
+      };
+
       const saved = localStorage.getItem('mochichat_firebase_config');
       if (saved) {
         firebaseConfigInput.value = saved;
         try {
           connectFirebase(JSON.parse(saved));
+          return;
         } catch (e) {
           console.warn('Invalid saved Firebase config');
         }
       }
+
+      firebaseConfigInput.value = JSON.stringify(defaultConfig, null, 2);
+      connectFirebase(defaultConfig);
     }
 
     saveFirebaseBtn.onclick = () => {
